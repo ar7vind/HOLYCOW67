@@ -53,7 +53,7 @@ footer{padding:10px;text-align:center;color:#aaa;font-size:11px;border-top:1px s
 .ctrlBtn:active{transform:scale(.95)}
 .ctrlBtn.off{background:#666;color:#fff}
 .ctrlBtn.paused{background:#ff00cc;color:#fff;animation:blink .6s infinite}
-.ctrlBtn.bassOn{background:#7c3aed;color:#fff;border-color:#ffea00}
+.ctrlBtn.bassOn{background:#7c3aed;color:#fff;border-color:#ff00cc}
 .ctrlBtn.battle{background:#00ff88;color:#000}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.6}}
 .inlineBanner{flex-shrink:0;text-align:center;font-weight:900;font-size:clamp(11px,3vw,12px);padding:4px 8px;max-height:0;overflow:hidden;opacity:0;transition:max-height .4s ease, opacity .4s ease;z-index:10}
@@ -77,7 +77,6 @@ footer{padding:10px;text-align:center;color:#aaa;font-size:11px;border-top:1px s
 .progress-wrap b{font-size:clamp(10px,2.8vw,11px)}
 .progress-bar{height:8px;background:#eee;border-radius:20px;overflow:hidden;margin-top:2px}
 .progress-fill{height:100%;background:linear-gradient(90deg,#ff00cc,#ffea00);width:0%;transition:width .3s ease}
-/* LEADERBOARD INLINE - NOT A POPUP, PART OF LAYOUT */
 .leaderInline{flex-shrink:0;background:#fff;border-top:2px solid #000;border-bottom:2px solid #000;padding:5px 10px;display:flex;gap:8px;align-items:center;overflow-x:auto;z-index:10;white-space:nowrap}
 .leaderInline::-webkit-scrollbar{display:none}
 .leaderInline .pill{background:#000;color:#ffea00;font-size:11px;font-weight:900;padding:4px 10px;border-radius:20px;white-space:nowrap}
@@ -180,7 +179,6 @@ body.lagMode .sandbox{filter:blur(.5px) hue-rotate(180deg) saturate(2.5) contras
     <button class="ctrlBtn" id="soundBtn" onclick="toggleSound(event)">🔊 INSANE</button>
     <button class="ctrlBtn" id="voiceBtn" onclick="toggleVoice(event)">🗣️ VOICE ON</button>
   </div>
-  <!-- WORLD LEADERBOARD INLINE - NOT A POPUP -->
   <div class="leaderInline" id="leaderInline">
     <span class="pill god" id="godPill">👑 67 GOD: Loading...</span>
     <span class="pill you" id="yourRankPill">You: #--</span>
@@ -219,13 +217,17 @@ body.lagMode .sandbox{filter:blur(.5px) hue-rotate(180deg) saturate(2.5) contras
 </div>
 
 <script>
-// ============ FIREBASE CONFIG - PASTE YOURS HERE FOR TRUE WORLDWIDE ============
-// If you leave this empty, game uses LOCAL leaderboard + simulated 67 GOD (works offline)
-// To make it TRUE worldwide, do Step 2 below and paste your config here
-const FIREBASE_CONFIG = null;
-// Example after setup:
-// const FIREBASE_CONFIG = { apiKey: "AIza...", authDomain: "your-project.firebaseapp.com", databaseURL: "https://your-project-default-rtdb.firebaseio.com", projectId: "your-project", appId: "1:..." };
-// ============================================================================
+// ============ YOUR FIREBASE - HOLYCOW67 - ALREADY CONNECTED ============
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDlrHGwabSKzNw34pd7UbvMXq07Z-CHrHg",
+  authDomain: "holycow67.firebaseapp.com",
+  databaseURL: "https://holycow67-default-rtdb.firebaseio.com",
+  projectId: "holycow67",
+  storageBucket: "holycow67.firebasestorage.app",
+  messagingSenderId: "898793193469",
+  appId: "1:898793193469:web:b7971a37324a9daa86a394"
+};
+// =========================================================================
 
 let animalEmojis=['🐶','🐱','🦁','🐸','🐵','🦆','🐷','🦖','🐢','🐥','🦄','🐙','🐼','🦊','🐨','🐧','🐯','🐻','🐰','🐭','🐍','🦈','🐋','🦋','🐝','🦀','🐘','🦒','🦓','🦥'];
 let total=0, combo=1, lastTap=0, difficulty='normal', soundOn=true, voiceOn=true, theme='light', loudness='insane', volumeLevel=1.0, beatOn=true, isPaused=false, bassBoost=false, invertedActive=false, invertTimer=null, goldenCount=0;
@@ -234,13 +236,10 @@ let playerHp=100, bossAttackTimer=null, lastBossHit=0, enraged=false, inverted=f
 let activeAnimals=new Map();
 let battleMode=false, battleTime=30, battleTimer=null, p1Score=0, p2Score=0, battleActive=false;
 let isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints>0;
-// HIGH SCORE + WORLD LEADERBOARD
 let highScore=0, playerName='67 King', playerId='', leaderboard=[], isGod=false, lastSubmittedScore=-1;
 function getPlayerId(){ let id=localStorage.getItem('nexus67_playerId'); if(!id){ id='p_'+Math.random().toString(36).slice(2,10)+Date.now().toString(36); localStorage.setItem('nexus67_playerId', id); } return id; }
 playerId=getPlayerId();
 function getDefaultLeaderboard(){
-  // Simulated worldwide leaderboard - 67 GOD is always #1 until someone beats him
-  // Once you add Firebase, this is replaced by REAL players
   return [
     {name:'👑 67 GOD', score:999999, id:'god', isGod:true},
     {name:'SIX SEVEN KING', score:456700, id:'s1'},
@@ -268,17 +267,13 @@ function renderLeaderboard(){
   const god = leaderboard[0] || {name:'67 GOD', score:0};
   const godName = god.name || '67 GOD';
   const godScore = god.score || 0;
-  // Home
   const gh=document.getElementById('godNameHome'); if(gh) gh.textContent=godName;
   const gs=document.getElementById('godScoreHome'); if(gs) gs.textContent=godScore.toLocaleString();
   const gr=document.getElementById('godRankHome'); if(gr) gr.textContent = god.id===playerId ? 'YOU ARE THE 67 GOD! 👑' : `Beat ${godScore.toLocaleString()} to steal the crown!`;
-  // Inline
   const gp=document.getElementById('godPill'); if(gp) gp.textContent=`👑 67 GOD: ${godName} - ${godScore.toLocaleString()}`;
-  // Your rank
   const myIdx = leaderboard.findIndex(p=>p.id===playerId);
   const yourRank = myIdx>=0 ? myIdx+1 : leaderboard.length+1;
   const yr=document.getElementById('yourRankPill'); if(yr) yr.textContent = `You: #${yourRank} • High: ${highScore.toLocaleString()} • Name: ${playerName}`;
-  // List home
   const list=document.getElementById('leaderListHome');
   if(list){
     list.innerHTML = leaderboard.slice(0,10).map((p,i)=>{
@@ -292,7 +287,6 @@ function renderLeaderboard(){
     const top3 = leaderboard.slice(0,3).map((p,i)=>`${i+1}. ${p.name} ${p.score.toLocaleString()}`).join(' • ');
     lp.textContent=`🌍 TOP 3: ${top3}`;
   }
-  // God check
   const wasGod=isGod;
   isGod = leaderboard[0] && leaderboard[0].id===playerId;
   if(isGod && !wasGod){
@@ -315,7 +309,6 @@ function submitScore(e){
   if(total<=0){ showBanner('Play first! Score 0 cannot be submitted.', 'chaos'); return; }
   if(total===lastSubmittedScore){ showBanner('Already submitted this score! Get more points first!', 'chaos'); return; }
   lastSubmittedScore=total;
-  // Update leaderboard
   const existing = leaderboard.find(p=>p.id===playerId);
   if(existing){
     if(total>existing.score){ existing.score=total; existing.name=playerName; }
@@ -327,7 +320,6 @@ function submitScore(e){
   saveLocalLeaderboard();
   renderLeaderboard();
   saveProgress();
-  // If Firebase configured, push to cloud too
   if(window.firebaseDB){
     try{
       const ref = window.firebaseDB.ref('leaderboard/'+playerId);
@@ -337,7 +329,6 @@ function submitScore(e){
   const rank = leaderboard.findIndex(p=>p.id===playerId)+1;
   if(rank===1) showBanner('👑 YOU ARE THE 67 GOD! WORLD #1! +10000 BONUS!', 'god');
   else showBanner(`🏆 Score submitted! You are #${rank} in the world!`, 'win');
-  // Bonus for submitting
   total+=100; document.getElementById('totalScore').textContent=total;
   speakHuman(`Score submitted! You are number ${rank} in the world!`, true);
   playAirhorn();
@@ -349,13 +340,11 @@ function savePlayerName(e){
   if(!val){ showBanner('Type a name first!', 'chaos'); return; }
   playerName=val.slice(0,16);
   inp.value=playerName;
-  // Update leaderboard entry
   const ex=leaderboard.find(p=>p.id===playerId);
   if(ex) ex.name=playerName;
   saveLocalLeaderboard(); renderLeaderboard(); saveProgress();
   showBanner(`✅ Name saved: ${playerName}!`, 'win');
   speakHuman(`Welcome ${playerName}!`, false);
-  // Prevent home click from triggering game
   setTimeout(()=>{ inp.blur(); }, 200);
 }
 function getVol(base){ let m = loudness==='insane'?1.45 : loudness==='loud'?1.15 : 0.7; let b = bassBoost ? 1.3 : 1; return Math.min(0.98, base * m * volumeLevel * b); }
@@ -489,7 +478,6 @@ function updateBassButton(){ const label=bassBoost?'🔊 BASS: ON':'🔊 BASS: O
 function playSubBass(){ if(!audioCtx || !soundOn) return; [38,42,48].forEach((f,i)=>{ setTimeout(()=>playTone(f,0.6,'sine',0.7,32), i*80); }); }
 function retryGame(e){
   if(e) e.stopPropagation();
-  // Auto-submit high score before reset if it's a new high
   if(total>0 && total>=highScore){ checkHighScore(); submitScore({stopPropagation:()=>{}}); }
   if(isPaused) togglePause(); endBattle(false); initAudio(); total=0; combo=1; totalTaps=0; bossActive=false; bossId=null; clearInterval(bossAttackTimer); playerHp=100; duplicated=false; lagTriggered=false; bossSpawnedThisCombo=false; battleMode=false; document.getElementById('totalScore').textContent='0'; document.getElementById('combo').textContent='x1'; document.getElementById('bossCount').textContent=`👹 ${bossesDefeated} | 💀 ${deaths}`; document.getElementById('battleScoreText').textContent=''; spawnInitial(); updateBossProgress(); updateChaos(); showBanner('🔄 RETRY! Fresh animals! High score saved!', 'win'); play67(); saveProgress();
 }
@@ -694,11 +682,9 @@ document.addEventListener('keydown', (e)=>{
   if(k==='+' || k==='='){ adjustVolume(0.1); return; }
   if(k==='-' || k==='_'){ adjustVolume(-0.1); return; }
 });
-// Init leaderboard on load
 leaderboard=loadLocalLeaderboard();
 loadProgress();
 updateBassButton(); updateLabels(); renderLeaderboard();
-// Try Firebase if configured - load compat SDK dynamically
 if(FIREBASE_CONFIG){
   const s1=document.createElement('script'); s1.src='https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js';
   const s2=document.createElement('script'); s2.src='https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js';
