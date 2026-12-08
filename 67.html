@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#fef08a">
+<title>67 - 6-7 ZONE</title>
+<style>
+*{box-sizing:border-box;font-family:Inter,system-ui,sans-serif;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:#fef08a;color:#0a0a0a;touch-action:manipulation}
+body.dark{background:#1a1a1a;color:#fff}
+body.dark #memes{background:#2a1a00}
+body.pink{background:#ffd6f5}
+body.pink #memes{background:#ffb3e6}
+body.bassBoost .sandbox{animation:bassPulse .4s infinite}
+@keyframes bassPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.01)}}
+body.invertedActive{transform:rotate(180deg);transition:transform .4s}
+body.invertedActive .sandbox{filter:hue-rotate(270deg) saturate(2)}
+/* HOME - RESPONSIVE */
+#home{height:100dvh;height:100vh;display:flex;flex-direction:column;overflow:hidden;background:#fff;cursor:pointer}
+body.dark #home{background:#111;color:#fff}
+nav{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid #eee;pointer-events:none}
+.logo{font-weight:900;font-size:clamp(18px,4vw,22px)}.logo span{color:#2563eb}
+.hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 16px;pointer-events:none;gap:8px}
+.badge{background:#eff6ff;color:#2563eb;padding:5px 12px;border-radius:20px;font-size:clamp(10px,2.5vw,11px);font-weight:700}
+.hero h1{font-size:clamp(28px,6vw,52px);line-height:1.05;letter-spacing:-1px;max-width:680px}.hero h1 i{font-style:normal;color:#2563eb}
+.hero p{color:#666;max-width:520px;font-size:clamp(13px,3vw,15px);line-height:1.5}
+.tapAnywhere{margin-top:6px;background:linear-gradient(90deg,#ff00cc,#ffea00,#00ffcc,#ff00cc);background-size:300% 100%;animation:rainbow 2s linear infinite;color:#000;font-weight:900;font-size:clamp(16px,4.5vw,22px);padding:clamp(12px,3vw,16px) clamp(24px,6vw,44px);border-radius:100px;box-shadow:0 10px 30px rgba(255,0,204,.4),0 0 0 4px #fff,0 0 0 6px #000;transform:rotate(-2deg);display:inline-block}
+@keyframes rainbow{0%{background-position:0%}100%{background-position:300%}}
+.small{font-size:11px;color:#999}
+.keysBox{background:#000;color:#fff;border-radius:12px;padding:10px 14px;font-size:clamp(10px,2.8vw,12px);line-height:1.6;text-align:left;max-width:560px;width:100%}
+.keysBox b{color:#ffea00}
+footer{padding:10px;text-align:center;color:#aaa;font-size:11px;border-top:1px solid #eee;pointer-events:none}
+/* GAME */
+#memes{display:none;height:100dvh;height:100vh;background:#fef08a;overflow:hidden;flex-direction:column}
+.topInfo{flex-shrink:0;background:#000;color:#ffea00;padding:6px 8px;display:flex;justify-content:center;align-items:center;gap:6px;text-align:center;flex-wrap:wrap;z-index:10}
+.score{font-size:clamp(16px,4vw,20px);font-weight:900;line-height:1}.score-label{font-size:9px;letter-spacing:1px}
+.combo{font-size:clamp(11px,3vw,12px);font-weight:900;background:#ff00cc;color:#fff;padding:3px 9px;border-radius:20px}
+.combo.max{background:#00ff88;color:#000}
+.ctrlBtn{background:#ffea00;color:#000;border:2px solid #fff;padding:6px 10px;border-radius:20px;font-weight:900;cursor:pointer;font-size:clamp(10px,2.8vw,11px);white-space:nowrap;touch-action:manipulation;min-height:32px}
+.ctrlBtn:hover{transform:scale(1.05)}
+.ctrlBtn:active{transform:scale(.95)}
+.ctrlBtn.off{background:#666;color:#fff}
+.ctrlBtn.paused{background:#ff00cc;color:#fff;animation:blink .6s infinite}
+.ctrlBtn.bassOn{background:#7c3aed;color:#fff;border-color:#ffea00}
+.ctrlBtn.battle{background:#00ff88;color:#000}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.6}}
+.inlineBanner{flex-shrink:0;text-align:center;font-weight:900;font-size:clamp(11px,3vw,12px);padding:4px 8px;max-height:0;overflow:hidden;opacity:0;transition:max-height .4s ease, opacity .4s ease;z-index:10}
+.inlineBanner.show{max-height:40px;opacity:1}
+.inlineBanner.chaos{background:#ff0000;color:#fff}
+.inlineBanner.scream{background:#ff00cc;color:#fff}
+.inlineBanner.noise{background:#ffea00;color:#000}
+.inlineBanner.boss{background:#000;color:#ffea00}
+.inlineBanner.dead{background:#000;color:#ff2222}
+.inlineBanner.win{background:#00ff88;color:#000}
+.inlineBanner.pause{background:#000;color:#fff;border:2px solid #ff00cc}
+.inlineBanner.battle{background:#00ff88;color:#000}
+.inlineBanner.invert{background:#7c3aed;color:#fff}
+.inlineBanner.golden{background:#ffea00;color:#000;border:2px solid #ffaa00}
+.meme-header{text-align:center;padding:3px 8px 0;flex-shrink:0;z-index:10;pointer-events:none}
+.meme-header h1{font-size:clamp(16px,4vw,18px);font-weight:900;transform:rotate(-2deg);background:#000;color:#ffea00;display:inline-block;padding:3px 12px}
+.meme-header p{font-size:clamp(10px,2.8vw,11px);font-weight:800;margin-top:1px}
+.hint{text-align:center;font-weight:700;color:#7c2d12;font-size:clamp(9px,2.5vw,11px);flex-shrink:0;z-index:10;pointer-events:none;padding:0 8px}
+.progress-wrap{margin:3px 10px;background:rgba(255,255,255,.9);border:2px solid #000;border-radius:12px;padding:4px 10px;text-align:center;flex-shrink:0;z-index:10}
+.progress-wrap b{font-size:clamp(10px,2.8vw,11px)}
+.progress-bar{height:8px;background:#eee;border-radius:20px;overflow:hidden;margin-top:2px}
+.progress-fill{height:100%;background:linear-gradient(90deg,#ff00cc,#ffea00);width:0%;transition:width .3s ease}
+.sandbox{flex:1;min-height:0;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 50%, #fff59d 0%, #fef08a 60%, #fde047 100%);display:flex;touch-action:manipulation}
+body.dark .sandbox{background:radial-gradient(circle at 50% 50%, #3a2a00 0%, #2a1a00 60%, #1a0f00 100%)}
+body.pink .sandbox{background:radial-gradient(circle at 50% 50%, #fff 0%, #ffb3e6 60%, #ff7fd4 100%)}
+.battleSide{flex:1;position:relative;overflow:hidden}
+.battleSide.p1{border-right:4px dashed #000;background:rgba(0,150,255,.08)}
+.battleSide.p2{border-left:4px dashed #000;background:rgba(255,0,0,.08)}
+.battleLabel{position:absolute;top:6px;left:50%;transform:translateX(-50%);font-weight:900;font-size:12px;padding:4px 10px;border-radius:20px;z-index:5;pointer-events:none;white-space:nowrap}
+.battleLabel.p1{background:#0096ff;color:#fff}
+.battleLabel.p2{background:#ff2222;color:#fff}
+.battleTimer{position:absolute;top:34px;left:50%;transform:translateX(-50%);background:#000;color:#ffea00;font-weight:900;padding:4px 12px;border-radius:20px;z-index:5;pointer-events:none;font-size:14px}
+body.paused .float-animal, body.paused .rain67, body.paused .marquee span{animation-play-state:paused !important}
+body.paused .sandbox{filter:grayscale(.6) brightness(.8)}
+/* ANIMALS - RESPONSIVE SIZE: BIGGER ON PHONE, SMALLER ON DESKTOP */
+.float-animal{position:absolute;cursor:pointer;user-select:none;-webkit-user-select:none;line-height:1;will-change:transform, left, top;transition:transform .18s ease, opacity .25s ease, scale .25s ease;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18));animation:popJump var(--dur,0.8s) infinite alternate ease-in-out;animation-delay:var(--delay,0s);z-index:2;touch-action:manipulation}
+.float-animal:hover{transform:scale(1.15)}
+.float-animal:active{transform:scale(.85)}
+@keyframes popJump{
+  0%{translate:0 0; rotate:var(--rot1, -8deg); scale:1}
+  25%{translate:calc(var(--dx, 6px) * 0.5) calc(var(--dy, -10px) * 0.5); rotate:var(--rotMid, 0deg); scale:1.08}
+  50%{translate:var(--dx, 8px) var(--dy, -14px); rotate:var(--rot2, 10deg); scale:1.15}
+  75%{translate:calc(var(--dx, 6px) * -0.5) calc(var(--dy, -8px) * 0.3); rotate:var(--rot1, -6deg); scale:1.05}
+  100%{translate:calc(var(--dx, 8px) * -1) 2px; rotate:var(--rot2, 12deg); scale:1}
+}
+.float-animal.boss{z-index:5;filter:drop-shadow(0 0 18px #ff2222) drop-shadow(0 8px 12px rgba(0,0,0,.25));animation:bossJump .45s infinite alternate ease-in-out}
+@keyframes bossJump{0%{translate:0 0; rotate:-12deg; scale:1}100%{translate:10px -18px; rotate:12deg; scale:1.25}}
+.float-animal.boss.enraged{animation-duration:.28s; filter:drop-shadow(0 0 24px #ff0000) drop-shadow(0 0 30px #ff00cc)}
+.float-animal.invert{filter:drop-shadow(0 0 14px #7c3aed) drop-shadow(0 6px 10px rgba(0,0,0,.2));animation:spinInvert 1s infinite linear}
+@keyframes spinInvert{from{rotate:0}to{rotate:360deg}}
+.float-animal.golden{filter:drop-shadow(0 0 20px #ffea00) drop-shadow(0 0 30px #ffaa00) drop-shadow(0 0 40px #fff);animation:goldPulse .35s infinite alternate;z-index:6}
+@keyframes goldPulse{from{scale:1}to{scale:1.25}}
+.float-animal.golden .goldTimer{position:absolute;top:-18px;left:50%;transform:translateX(-50%);background:#ff0000;color:#fff;font-size:10px;font-weight:900;padding:2px 6px;border-radius:10px;white-space:nowrap}
+.float-animal.dying{animation:poof .35s ease forwards !important; pointer-events:none}
+@keyframes poof{0%{transform:scale(1); opacity:1; filter:blur(0)}30%{transform:scale(1.4) rotate(10deg); opacity:1}100%{transform:scale(0) rotate(40deg); opacity:0; filter:blur(4px)}}
+.float-animal.spawning{animation:spawnIn .4s ease, popJump var(--dur,0.8s) infinite alternate ease-in-out .4s}
+@keyframes spawnIn{from{transform:scale(0) rotate(-20deg); opacity:0} to{transform:scale(1) rotate(0); opacity:1}}
+.floating{position:fixed;pointer-events:none;font-weight:900;font-size:clamp(18px,4vw,22px);color:#ff00cc;-webkit-text-stroke:1px #000;z-index:100;animation:floatUp .8s ease-out forwards}
+@keyframes floatUp{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-60px) scale(1.3)}}
+.bottomBar{flex-shrink:0;background:#000;padding:5px;display:flex;gap:5px;justify-content:center;flex-wrap:wrap;z-index:10}
+.soundBar{flex-shrink:0;background:#1a1a1a;padding:5px;display:flex;gap:5px;justify-content:center;flex-wrap:wrap;z-index:10}
+.soundBar .ctrlBtn{background:#333;color:#fff;border-color:#666}
+.marquee{background:#ff00cc;color:#fff;font-weight:900;padding:4px;font-size:11px;white-space:nowrap;overflow:hidden;flex-shrink:0;z-index:10}
+.marquee span{display:inline-block;animation:scroll 6s linear infinite}
+@keyframes scroll{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+body.chaos{animation:chaosShake .3s infinite}
+@keyframes chaosShake{0%{transform:translate(0)}25%{transform:translate(2px,-2px)}50%{transform:translate(-2px,2px)}75%{transform:translate(2px,2px)}100%{transform:translate(0)}}
+body.chaos .sandbox{filter:hue-rotate(60deg) saturate(1.3);transition:filter .4s}
+body.megaChaos{animation:chaosShake .2s infinite}
+body.megaChaos .sandbox{filter:hue-rotate(120deg) saturate(1.5)}
+body.ultraChaos{animation:chaosShake .12s infinite}
+body.ultraChaos .sandbox{filter:hue-rotate(180deg) saturate(1.8)}
+body.lagMode{animation:chaosShake .08s infinite}
+body.lagMode .sandbox{filter:blur(.5px) hue-rotate(180deg) saturate(2.5) contrast(1.2)}
+.rain67{position:fixed;top:-40px;pointer-events:none;font-weight:900;font-size:20px;z-index:99;animation:fall linear forwards;opacity:.9}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+/* PHONE SPECIFIC */
+@media (max-width: 600px){
+  .topInfo{gap:4px;padding:5px 6px}
+  .bottomBar,.soundBar{padding:4px;gap:4px}
+  .ctrlBtn{padding:7px 9px;min-height:36px}
+  .meme-header h1{font-size:15px}
+  .hint{display:none}
+  .marquee{display:none}
+}
+/* DESKTOP SPECIFIC */
+@media (min-width: 900px){
+  .sandbox{max-width:1200px;margin:0 auto;width:100%;border-left:2px solid rgba(0,0,0,.1);border-right:2px solid rgba(0,0,0,.1)}
+  .topInfo,.bottomBar,.soundBar{padding:8px 12px}
+  .float-animal{cursor:pointer}
+  .ctrlBtn{min-height:34px}
+}
+/* LANDSCAPE PHONE */
+@media (max-height: 450px) and (orientation: landscape){
+  .meme-header,.hint,.marquee{display:none}
+  .progress-wrap{margin:2px 10px;padding:2px 10px}
+}
+</style>
+</head>
+<body>
+
+<div id="home" onclick="goMemes()">
+  <nav><div class="logo">NEXUS<span>.</span></div></nav>
+  <div class="hero">
+    <div class="badge">✦ TRUSTED BY 10,000+ ENTERPRISES</div>
+    <h1>Streamline Your Workflow With <i>Next-Gen</i> Productivity</h1>
+    <p>Nexus unifies your team, your data, and your goals into one powerful, secure, AI-driven platform.</p>
+    <div class="tapAnywhere">🌈 TAP ANYWHERE FOR MEMES 🌈</div>
+    <div class="small">0 POPUPS • Works on Phone + Desktop • Animals = floating, no boxes</div>
+    <div class="keysBox"><b>📱 PHONE:</b> Tap animals with finger • Multi-touch works • <b>💻 DESKTOP:</b> Click / SPACE to tap • P=Pause • B=Bass • Q=Battle • 1-9=Soundboard<br><b>✨ GOLDEN:</b> Every ~25s, tap in 3s for +6700! <b>⚔️</b> 2P Battle • <b>🌀</b> Invert</div>
+  </div>
+  <footer>© 2026 Nexus Inc.</footer>
+</div>
+
+<div id="memes">
+  <div class="topInfo">
+    <div><div class="score" id="totalScore">0</div><div class="score-label">TOTAL 67</div></div>
+    <div class="combo" id="combo">x1</div>
+    <div class="combo" id="bossCount" style="background:#ff2222">👹 0 | 💀 0</div>
+    <div style="font-size:11px;font-weight:800"><span id="playerHpText">💚 HP 100</span> <span id="bossHpText"></span> <span id="battleScoreText"></span> <span id="goldenCountText"></span></div>
+    <button class="ctrlBtn" id="pauseBtn" onclick="togglePause(event)">⏸️ PAUSE</button>
+    <button class="ctrlBtn" id="bassBtn" onclick="toggleBass(event)">🔊 BASS: OFF</button>
+    <button class="ctrlBtn" id="soundBtn" onclick="toggleSound(event)">🔊 INSANE</button>
+    <button class="ctrlBtn" id="voiceBtn" onclick="toggleVoice(event)">🗣️ VOICE ON</button>
+  </div>
+  <div class="inlineBanner" id="inlineBanner"></div>
+  <div class="meme-header"><h1>6-7 ZONE 😭</h1><p>TAP FLOATING ANIMAL - IT DISAPPEARS! | ✨ GOLDEN = +6700 | 1-9 = SOUNDBOARD</p></div>
+  <div class="hint">📱 Tap • 💻 Click / SPACE • P=pause • B=bass • R=retry • T=theme • Q=battle • 1-9=soundboard • 🌀=flip • ✨=golden • 0 POPUPS</div>
+  <div class="progress-wrap"><b id="bossProgressText">🔥 Progress to BOSS: 0 / 20</b><div class="progress-bar"><div class="progress-fill" id="bossProgressFill"></div></div></div>
+  <div class="sandbox" id="sandbox"></div>
+  <div class="bottomBar">
+    <button class="ctrlBtn" id="pauseBtn2" onclick="togglePause(event)">⏸️ PAUSE</button>
+    <button class="ctrlBtn battle" onclick="startBattle(event)">⚔️ 2P BATTLE</button>
+    <button class="ctrlBtn" id="bassBtn2" onclick="toggleBass(event)">🔊 BASS</button>
+    <button class="ctrlBtn" onclick="retryGame(event)">🔄 RETRY</button>
+    <button class="ctrlBtn" onclick="goHome(event)">🏠 MENU</button>
+    <button class="ctrlBtn" onclick="cycleTheme(event)">🌙 THEME: <span id="themeLabel">LIGHT</span></button>
+    <button class="ctrlBtn" onclick="cycleDifficulty(event)">👹 <span id="diffLabel">NORMAL</span></button>
+    <button class="ctrlBtn" onclick="cycleLoudness(event)">🔊 <span id="loudLabel">INSANE</span></button>
+    <button class="ctrlBtn" onclick="adjustVolume(0.1)">🔊 VOL +</button>
+    <button class="ctrlBtn" onclick="adjustVolume(-0.1)">🔉 VOL -</button>
+  </div>
+  <div class="soundBar">
+    <button class="ctrlBtn" onclick="memeSound(1)">1 💥 BOOM</button>
+    <button class="ctrlBtn" onclick="memeSound(2)">2 📯 HORN</button>
+    <button class="ctrlBtn" onclick="memeSound(3)">3 🗣️ HELL NO</button>
+    <button class="ctrlBtn" onclick="memeSound(4)">4 💿 SCRATCH</button>
+    <button class="ctrlBtn" onclick="memeSound(5)">5 💨 FART</button>
+    <button class="ctrlBtn" onclick="memeSound(6)">6 😱 67!</button>
+    <button class="ctrlBtn" onclick="memeSound(7)">7 😐 BRUH</button>
+    <button class="ctrlBtn" onclick="memeSound(8)">8 🔥 GO!</button>
+    <button class="ctrlBtn" onclick="memeSound(9)">9 💥 DAMN!</button>
+  </div>
+  <div class="marquee"><span>🐶 6-7 • 🐱 6-7 • 🐼 6-7 • 🦊 6-7 • 🐨 6-7 • 🐧 6-7 • 🐯 6-7 • 🐻 6-7 • 🐰 6-7 • 🐭 6-7 • 🐍 6-7 • 🦈 6-7 • 67 67 67 67 •</span></div>
+</div>
+
+<script>
+let animalEmojis=['🐶','🐱','🦁','🐸','🐵','🦆','🐷','🦖','🐢','🐥','🦄','🐙','🐼','🦊','🐨','🐧','🐯','🐻','🐰','🐭','🐍','🦈','🐋','🦋','🐝','🦀','🐘','🦒','🦓','🦥'];
+let total=0, combo=1, lastTap=0, difficulty='normal', soundOn=true, voiceOn=true, theme='light', loudness='insane', volumeLevel=1.0, beatOn=true, isPaused=false, bassBoost=false, invertedActive=false, invertTimer=null, goldenCount=0;
+let audioCtx=null, bossActive=false, bossHp=67, bossMaxHp=67, bossId=null, bossesDefeated=0, deaths=0, bossSpawnedThisCombo=false;
+let playerHp=100, bossAttackTimer=null, lastBossHit=0, enraged=false, inverted=false, totalTaps=0, lagTriggered=false, duplicated=false, humanVoice=null, popcornInterval=null, wanderInterval=null, beatInterval=null, beatStep=0, noiseLoop=null, ambientInterval=null, invertSpawnTimer=null, goldenSpawnTimer=null;
+let activeAnimals=new Map();
+let battleMode=false, battleTime=30, battleTimer=null, p1Score=0, p2Score=0, battleActive=false;
+let isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints>0;
+function getVol(base){ let m = loudness==='insane'?1.45 : loudness==='loud'?1.15 : 0.7; let b = bassBoost ? 1.3 : 1; return Math.min(0.98, base * m * volumeLevel * b); }
+function getAnimalSize(special, isBoss){
+  if(isBoss) return isTouchDevice ? '72px' : '68px';
+  if(special==='invert') return isTouchDevice ? '58px' : '52px';
+  if(special==='golden') return isTouchDevice ? '64px' : '58px';
+  // Phone = bigger for finger, Desktop = smaller for mouse precision
+  return isTouchDevice ? (42+Math.random()*24)+'px' : (32+Math.random()*18)+'px';
+}
+function getAnimalCount(){ return isTouchDevice ? 16 : 22; }
+function randId(){ return Math.random().toString(36).slice(2)+Date.now().toString(36); }
+function randomJumpVars(){ return {dx:(Math.random()*18-9).toFixed(1)+'px',dy:(-(8+Math.random()*16)).toFixed(1)+'px',rot1:(Math.random()*30-15).toFixed(0)+'deg',rot2:(Math.random()*30-15).toFixed(0)+'deg',rotMid:(Math.random()*20-10).toFixed(0)+'deg',dur:(0.55+Math.random()*0.4).toFixed(2)+'s',delay:(Math.random()*0.4).toFixed(2)+'s'}; }
+function getSandboxEl(){ return document.getElementById('sandbox'); }
+function randomPosFor(side){
+  const sandbox=getSandboxEl();
+  const w=sandbox.clientWidth||window.innerWidth; const h=sandbox.clientHeight||400;
+  const size = isTouchDevice ? 80 : 70;
+  if(battleMode){
+    const half=w/2;
+    if(side==='p1') return { x: 4+Math.random()*(half-size-10), y: 40+Math.random()*(h-size-50) };
+    if(side==='p2') return { x: half+4+Math.random()*(half-size-10), y: 40+Math.random()*(h-size-50) };
+  }
+  return { x: 4+Math.random()*(w-size), y: 4+Math.random()*(h-size) };
+}
+function getSideFromX(x){ if(!battleMode) return null; const r=getSandboxEl().getBoundingClientRect(); return (x - r.left) < r.width/2 ? 'p1' : 'p2'; }
+function spawnAnimal(emoji=null, isBoss=false, side=null, special=null){
+  const sandbox=getSandboxEl(); const id=randId(); const el=document.createElement('div');
+  let cls='float-animal spawning'+(isBoss?' boss':'');
+  if(special==='invert') cls+=' invert';
+  if(special==='golden') cls+=' golden';
+  el.className=cls; el.dataset.id=id;
+  const e = emoji || animalEmojis[Math.floor(Math.random()*animalEmojis.length)];
+  if(special==='invert') el.textContent='🌀';
+  else if(special==='golden') el.innerHTML='✨🐶<span class="goldTimer">3s • +6700</span>';
+  else el.textContent=isBoss?'👹':e;
+  el.style.fontSize = getAnimalSize(special, isBoss);
+  const pos=randomPosFor(side || (battleMode ? (Math.random()>0.5?'p1':'p2') : null));
+  el.style.left=pos.x+'px'; el.style.top=pos.y+'px';
+  const v=randomJumpVars(); el.style.setProperty('--dx', v.dx); el.style.setProperty('--dy', v.dy); el.style.setProperty('--rot1', v.rot1); el.style.setProperty('--rot2', v.rot2); el.style.setProperty('--rotMid', v.rotMid); el.style.setProperty('--dur', v.dur); el.style.setProperty('--delay', v.delay);
+  // PHONE + DESKTOP BOTH: use pointerdown for instant tap (no 300ms delay), plus click fallback
+  let handled=false;
+  const handler=(ev)=>{
+    if(handled) return; handled=true;
+    ev.preventDefault(); ev.stopPropagation();
+    const x = ev.clientX || (ev.touches && ev.touches[0] ? ev.touches[0].clientX : 0);
+    const y = ev.clientY || (ev.touches && ev.touches[0] ? ev.touches[0].clientY : 0);
+    tapFloatingAnimal(id, {clientX:x, clientY:y});
+    setTimeout(()=>handled=false, 250);
+  };
+  el.addEventListener('pointerdown', handler, {passive:false});
+  el.addEventListener('touchstart', handler, {passive:false});
+  const p1El=document.getElementById('battleP1'); const p2El=document.getElementById('battleP2');
+  if(battleMode && side==='p1' && p1El) p1El.appendChild(el);
+  else if(battleMode && side==='p2' && p2El) p2El.appendChild(el);
+  else if(battleMode && p1El && p2El){ (pos.x < sandbox.clientWidth/2 ? p1El : p2El).appendChild(el); }
+  else sandbox.appendChild(el);
+  activeAnimals.set(id, {emoji:e, el, isBoss, special, side: side || (battleMode ? (pos.x < sandbox.clientWidth/2 ? 'p1':'p2') : null)});
+  setTimeout(()=>el.classList.remove('spawning'), 500);
+  if(isBoss){ bossId=id; }
+  if(special==='golden'){
+    let left=3;
+    const timerEl=el.querySelector('.goldTimer');
+    const iv=setInterval(()=>{
+      if(isPaused) return;
+      left--;
+      if(timerEl) timerEl.textContent=left>0?left+'s • +6700':'BYE!';
+      if(left<=0){
+        clearInterval(iv);
+        if(activeAnimals.has(id)){
+          const a=activeAnimals.get(id);
+          a.el.classList.add('dying');
+          activeAnimals.delete(id);
+          setTimeout(()=>a.el.remove(), 350);
+          showBanner('✨ Golden flew away! Missed +6700!', 'chaos');
+          speakHuman('Oh no! Golden got away!', false);
+        }
+      }
+    }, 1000);
+  }
+  return id;
+}
+function spawnInitial(){
+  const sandbox=getSandboxEl(); sandbox.innerHTML=''; activeAnimals.clear();
+  if(battleMode){
+    sandbox.innerHTML=`<div class="battleSide p1" id="battleP1"><div class="battleLabel p1">🔵 P1: <span id="p1Live">0</span></div></div><div class="battleSide p2" id="battleP2"><div class="battleLabel p2">🔴 P2: <span id="p2Live">0</span></div><div class="battleTimer" id="battleTimerEl">⏱️ 30s</div></div>`;
+    for(let i=0;i<10;i++) spawnAnimal(null,false,'p1');
+    for(let i=0;i<10;i++) spawnAnimal(null,false,'p2');
+  } else {
+    const count=getAnimalCount();
+    for(let i=0;i<count;i++) spawnAnimal();
+  }
+}
+function startWander(){ if(wanderInterval) return; wanderInterval=setInterval(()=>{ if(isPaused) return; activeAnimals.forEach((a)=>{ if(Math.random()>0.55) return; const pos=randomPosFor(a.side); a.el.style.transition='left .9s ease, top .9s ease, transform .3s ease'; a.el.style.left=pos.x+'px'; a.el.style.top=pos.y+'px'; const v=randomJumpVars(); a.el.style.setProperty('--dx', v.dx); a.el.style.setProperty('--dy', v.dy); a.el.style.setProperty('--rot1', v.rot1); a.el.style.setProperty('--rot2', v.rot2); }); }, 1100); }
+function startPopcornLoop(){ if(popcornInterval) return; popcornInterval=setInterval(()=>{ if(isPaused) return; const els=document.querySelectorAll('.float-animal'); const count = combo>=50 ? 10 : combo>=20 ? 7 : combo>=10 ? 5 : 3; for(let k=0;k<count && els.length;k++){ const el=els[Math.floor(Math.random()*els.length)]; const v=randomJumpVars(); el.style.setProperty('--dx', v.dx); el.style.setProperty('--dy', v.dy); el.style.setProperty('--rot1', v.rot1); el.style.setProperty('--rot2', v.rot2); el.style.setProperty('--dur', v.dur); } }, 550); }
+function startInvertSpawner(){ if(invertSpawnTimer) return; invertSpawnTimer=setInterval(()=>{ if(isPaused || battleMode) return; if(Math.random()>0.5) return; spawnAnimal('🌀', false, null, 'invert'); showBanner('🌀 INVERT ANIMAL! Tap it = screen flips 180° for 5s!', 'invert'); }, 18000); }
+function startGoldenSpawner(){
+  if(goldenSpawnTimer) return;
+  goldenSpawnTimer=setInterval(()=>{
+    if(isPaused || battleMode) return;
+    const hasGolden=[...activeAnimals.values()].some(a=>a.special==='golden');
+    if(hasGolden) return;
+    spawnAnimal('✨🐶', false, null, 'golden');
+    showBanner('✨ GOLDEN ANIMAL! Tap in 3s for +6700!', 'golden');
+    speakHuman('Golden animal! Catch it!', true);
+    playVineBoom();
+  }, 25000);
+  setTimeout(()=>{ if(!isPaused && !battleMode){ const hasGolden=[...activeAnimals.values()].some(a=>a.special==='golden'); if(!hasGolden){ spawnAnimal('✨🐶', false, null, 'golden'); showBanner('✨ GOLDEN ANIMAL! Tap in 3s for +6700!', 'golden'); } } }, 10000);
+}
+function showBanner(text, type='chaos'){ const b=document.getElementById('inlineBanner'); b.textContent=text; b.className='inlineBanner show '+type; clearTimeout(b._t); b._t=setTimeout(()=>{ if(!isPaused) b.classList.remove('show'); }, 2400); }
+function saveProgress(){ try{ localStorage.setItem('nexus67', JSON.stringify({total,bossesDefeated,deaths,goldenCount,difficulty,theme,loudness,volumeLevel,beatOn,bassBoost})); }catch(e){} }
+function loadProgress(){ try{ const s=JSON.parse(localStorage.getItem('nexus67')); if(!s) return; total=s.total||0; bossesDefeated=s.bossesDefeated||0; deaths=s.deaths||0; goldenCount=s.goldenCount||0; difficulty=s.difficulty||'normal'; theme=s.theme||'light'; loudness=s.loudness||'insane'; volumeLevel=s.volumeLevel||1.0; beatOn=s.beatOn!==false; bassBoost=s.bassBoost||false; document.getElementById('totalScore').textContent=total; document.getElementById('bossCount').textContent=`👹 ${bossesDefeated} | 💀 ${deaths}`; document.getElementById('goldenCountText').textContent=goldenCount?` | ✨ ${goldenCount}`:''; setTheme(theme); updateSoundButton(); updateBassButton(); updateLabels(); }catch(e){} }
+function togglePause(e){ if(e) e.stopPropagation(); isPaused=!isPaused; document.body.classList.toggle('paused', isPaused); const btns=[document.getElementById('pauseBtn'), document.getElementById('pauseBtn2')]; btns.forEach(b=>{ if(!b) return; b.textContent=isPaused?'▶️ RESUME':'⏸️ PAUSE'; b.classList.toggle('paused', isPaused); }); if(isPaused){ showBanner('⏸️ PAUSED - Animals frozen!', 'pause'); document.getElementById('inlineBanner').classList.add('show'); stopNoiseLoop(); if(audioCtx) audioCtx.suspend(); if('speechSynthesis' in window) speechSynthesis.pause(); } else { if(audioCtx) audioCtx.resume(); if('speechSynthesis' in window) speechSynthesis.resume(); lastTap=Date.now(); showBanner('▶️ RESUMED! GO!', 'win'); startBeatLoop(); startAmbient(); if(combo>=20) startNoiseLoop(); } saveProgress(); }
+function toggleBass(e){ if(e) e.stopPropagation(); bassBoost=!bassBoost; document.body.classList.toggle('bassBoost', bassBoost); updateBassButton(); if(bassBoost){ initAudio(); playSubBass(); playKick(); showBanner('🔊 BASS BOOST ON!', 'noise'); } else { showBanner('🔊 Bass Boost OFF', 'win'); } saveProgress(); }
+function updateBassButton(){ const label=bassBoost?'🔊 BASS: ON':'🔊 BASS: OFF'; ['bassBtn','bassBtn2'].forEach(id=>{ const el=document.getElementById(id); if(el){ el.textContent=label; el.classList.toggle('bassOn', bassBoost); } }); }
+function playSubBass(){ if(!audioCtx || !soundOn) return; [38,42,48].forEach((f,i)=>{ setTimeout(()=>playTone(f,0.6,'sine',0.7,32), i*80); }); }
+function retryGame(e){ if(e) e.stopPropagation(); if(isPaused) togglePause(); endBattle(false); initAudio(); total=0; combo=1; totalTaps=0; bossActive=false; bossId=null; clearInterval(bossAttackTimer); playerHp=100; duplicated=false; lagTriggered=false; bossSpawnedThisCombo=false; battleMode=false; document.getElementById('totalScore').textContent='0'; document.getElementById('combo').textContent='x1'; document.getElementById('bossCount').textContent=`👹 ${bossesDefeated} | 💀 ${deaths}`; document.getElementById('battleScoreText').textContent=''; spawnInitial(); updateBossProgress(); updateChaos(); showBanner('🔄 RETRY! Fresh animals!', 'win'); play67(); saveProgress(); }
+function goHome(e){ if(e) e.stopPropagation(); if(isPaused) togglePause(); endBattle(false); document.getElementById('memes').style.display='none'; document.getElementById('home').style.display='flex'; stopNoiseLoop(); stopBeatLoop(); saveProgress(); }
+function setTheme(t){ theme=t; document.body.classList.remove('dark','pink'); if(t==='dark') document.body.classList.add('dark'); if(t==='pink') document.body.classList.add('pink'); if(bassBoost) document.body.classList.add('bassBoost'); document.getElementById('themeLabel').textContent=t.toUpperCase(); saveProgress(); }
+function cycleTheme(e){ if(e) e.stopPropagation(); const order=['light','dark','pink']; const next=order[(order.indexOf(theme)+1)%order.length]; setTheme(next); showBanner(`🎨 Theme: ${next.toUpperCase()}`, 'win'); }
+function cycleDifficulty(e){ if(e) e.stopPropagation(); const order=['easy','normal','insane']; const next=order[(order.indexOf(difficulty)+1)%order.length]; difficulty=next; updateLabels(); showBanner(`👹 Difficulty: ${next.toUpperCase()}`, 'boss'); saveProgress(); }
+function cycleLoudness(e){ if(e) e.stopPropagation(); const order=['normal','loud','insane']; const next=order[(order.indexOf(loudness)+1)%order.length]; setLoudness(next); }
+function updateLabels(){ document.getElementById('diffLabel').textContent=difficulty.toUpperCase(); document.getElementById('loudLabel').textContent=loudness.toUpperCase(); }
+function updateSoundButton(){ document.getElementById('soundBtn').textContent=soundOn?`🔊 ${loudness.toUpperCase()}`:'🔇 SOUND OFF'; document.getElementById('soundBtn').classList.toggle('off', !soundOn); }
+function toggleSound(e){ if(e) e.stopPropagation(); soundOn=!soundOn; updateSoundButton(); if(soundOn){ initAudio(); if(audioCtx) audioCtx.resume(); play67(); startBeatLoop(); } else { stopNoiseLoop(); stopBeatLoop(); } saveProgress(); }
+function toggleVoice(e){ if(e) e.stopPropagation(); voiceOn=!voiceOn; document.getElementById('voiceBtn').textContent=voiceOn?'🗣️ VOICE ON':'🔇 VOICE OFF'; document.getElementById('voiceBtn').classList.toggle('off', !voiceOn); }
+function setLoudness(l){ loudness=l; updateSoundButton(); updateLabels(); showBanner(`🔊 Loudness: ${l.toUpperCase()}`, 'noise'); saveProgress(); }
+function adjustVolume(delta){ volumeLevel=Math.max(0.3, Math.min(1.5, volumeLevel+delta)); const pct=Math.round(volumeLevel*100); showBanner(`🔊 Volume: ${pct}%`, 'noise'); saveProgress(); }
+function initAudio(){ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended' && !isPaused) audioCtx.resume(); }
+function startBattle(e){
+  if(e) e.stopPropagation();
+  initAudio();
+  if(battleActive){ endBattle(false); return; }
+  battleMode=true; battleActive=true; p1Score=0; p2Score=0; battleTime=30; combo=1; document.getElementById('combo').textContent='x1';
+  showBanner('⚔️ 2P BATTLE START! 30s! Left=P1, Right=P2! GO!', 'battle');
+  speakHuman('Two player battle! Thirty seconds! Go go go!', true);
+  playAirhorn(); playExplosion();
+  spawnInitial(); updateBattleUI();
+  clearInterval(battleTimer);
+  battleTimer=setInterval(()=>{
+    if(isPaused) return;
+    battleTime--;
+    const el=document.getElementById('battleTimerEl'); if(el) el.textContent=`⏱️ ${battleTime}s`;
+    if(battleTime<=5 && battleTime>0) playTone(800,0.1,'square',0.25);
+    if(battleTime<=0) endBattle(true);
+  }, 1000);
+}
+function updateBattleUI(){ const p1=document.getElementById('p1Live'); if(p1) p1.textContent=p1Score; const p2=document.getElementById('p2Live'); if(p2) p2.textContent=p2Score; document.getElementById('battleScoreText').textContent=battleMode?` | 🔵 P1 ${p1Score} - 🔴 P2 ${p2Score}`:''; }
+function endBattle(showWinner=true){
+  if(!battleActive && !battleMode) return;
+  clearInterval(battleTimer); battleActive=false;
+  if(showWinner){
+    const winner = p1Score>p2Score ? 'P1' : p2Score>p1Score ? 'P2' : 'TIE';
+    if(winner==='P1'){ total+=5000; speakHuman('Player one wins! Player two got destroyed!', true); showBanner('🏆 P1 WINS! +5000! P2 got DESTROYED!', 'win'); }
+    else if(winner==='P2'){ total+=5000; speakHuman('Player two wins! Player one got destroyed!', true); showBanner('🏆 P2 WINS! +5000! P1 got DESTROYED!', 'win'); }
+    else { speakHuman('It is a tie! Rematch!', true); showBanner('🤝 TIE! Rematch!', 'win'); }
+    document.getElementById('totalScore').textContent=total;
+    playAirhorn(); playExplosion(); playCrowd67(); saveProgress();
+  }
+  battleMode=false; p1Score=0; p2Score=0; document.getElementById('battleScoreText').textContent='';
+  setTimeout(()=>{ if(document.getElementById('memes').style.display!=='none') spawnInitial(); }, 800);
+}
+function triggerInvert(){
+  if(invertedActive) return;
+  invertedActive=true; inverted=true;
+  document.body.classList.add('invertedActive');
+  showBanner('🌀 SCREEN FLIPPED 180° FOR 5s! Controls inverted!', 'invert');
+  speakHuman('Oh no! Screen flipped!', true);
+  playSiren(); playFart();
+  clearTimeout(invertTimer);
+  invertTimer=setTimeout(()=>{ invertedActive=false; inverted=false; document.body.classList.remove('invertedActive'); showBanner('🌀 Screen back to normal!', 'win'); }, 5000);
+}
+function memeSound(n){
+  initAudio(); if(isPaused) return;
+  switch(n){
+    case 1: playVineBoom(); showBanner('💥 VINE BOOM!', 'noise'); break;
+    case 2: playAirhorn(); setTimeout(()=>playAirhorn(),150); setTimeout(()=>playAirhorn(),300); showBanner('📯 AIRHORN x3!', 'noise'); break;
+    case 3: speakHuman('Oh hell no! Oh hell no!', true); playSiren(); showBanner('🗣️ OH HELL NO!', 'scream'); break;
+    case 4: playScratch(); showBanner('💿 RECORD SCRATCH!', 'noise'); break;
+    case 5: for(let i=0;i<5;i++) setTimeout(()=>playFart(), i*120); showBanner('💨 FART MACHINE GUN!', 'noise'); break;
+    case 6: screamHuman(); playAirhorn(); showBanner('😱 SIX SEVEN!', 'scream'); break;
+    case 7: speakHuman('Bruh. Bruh. Are you serious right now?', false); showBanner('😐 BRUH.', 'scream'); break;
+    case 8: speakHuman("Let's go! Let's go! Sixty seven!", true); playAirhorn(); showBanner("🔥 LET'S GOOO!", 'win'); break;
+    case 9: playExplosion(); speakHuman('Damn! That was crazy!', true); showBanner('💥 EXPLOSION + DAMN!', 'chaos'); break;
+  }
+  if(navigator.vibrate) navigator.vibrate(60);
+}
+function playVineBoom(){ playTone(60,0.8,'sine',0.95,28); playTone(45,0.7,'sine',0.9,25); playTone(90,0.4,'triangle',0.6,40); playNoise(0.4, getVol(0.45)); setTimeout(()=>playTone(35,0.6,'sine',0.85,22), 80); if(bassBoost) playSubBass(); if(navigator.vibrate) navigator.vibrate([100,50,100]); }
+function playScratch(){ for(let i=0;i<4;i++){ setTimeout(()=>{ playNoise(0.09, getVol(0.45)); playTone(1200+Math.random()*1200,0.08,'sawtooth',0.25,300); playTone(300+Math.random()*800,0.08,'square',0.2,100); }, i*110); } speakHuman('Wait wait wait!', false); }
+function startBeatLoop(){ if(!beatOn || !soundOn || beatInterval) return; beatStep=0; beatInterval=setInterval(()=>{ if(isPaused || !soundOn || !beatOn || !audioCtx) return; beatStep++; if(beatStep%4===0) playKick(); else if(beatStep%4===2) playSnare(); else playHiHat(); if(beatStep%8===0) playBass(); if(beatStep%16===0) playCrowd67(); }, 200); }
+function stopBeatLoop(){ if(beatInterval){ clearInterval(beatInterval); beatInterval=null; } }
+function startAmbient(){ if(ambientInterval) return; ambientInterval=setInterval(()=>{ if(isPaused || !soundOn || !audioCtx) return; if(Math.random()>0.5) playNoise(0.12, getVol(0.08)); if(combo>=10 && Math.random()>0.6) speakHuman('six seven!', false); }, 1800); }
+function pickHumanVoice(){ if(!('speechSynthesis' in window)) return null; const voices=speechSynthesis.getVoices(); const prefs=['Google US English','Samantha','Microsoft Zira','Microsoft David','Google UK English Female','Karen','Moira','Tessa']; for(const p of prefs){ const v=voices.find(v=>v.name.includes(p)); if(v) return v; } const natural=voices.find(v=>v.lang.startsWith('en') && !v.name.toLowerCase().includes('espeak') && !v.name.toLowerCase().includes('robot') && v.localService); return natural || voices.find(v=>v.lang.startsWith('en')) || null; }
+function speakHuman(text, scream=false){ if(isPaused || !voiceOn || !('speechSynthesis' in window)) return; if(!humanVoice) humanVoice=pickHumanVoice(); const count = scream ? (loudness==='insane'?5 : loudness==='loud'?4 : 3) : 1; for(let i=0;i<count;i++){ setTimeout(()=>{ if(isPaused) return; const u=new SpeechSynthesisUtterance(text); if(scream){ u.rate=1.15 + Math.random()*0.2; u.pitch=1.1 + Math.random()*0.4; u.volume=1; } else { u.rate=1.0; u.pitch=1.0; u.volume=1; } if(humanVoice) u.voice=humanVoice; speechSynthesis.speak(u); }, i*110); } }
+function screamHuman(){ speakHuman('SIX SEVEN! SIX SEVEN! SIX SEVEN!', true); showBanner('😱 SIX SEVEN!!! - HUMAN SCREAM CHOIR x5', 'scream'); }
+function playTone(freq,dur,type='sine',vol=.2,slideTo=null){ if(!soundOn || !audioCtx || isPaused) return; const o=audioCtx.createOscillator(),g=audioCtx.createGain(); o.type=type; o.frequency.setValueAtTime(freq,audioCtx.currentTime); if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,audioCtx.currentTime+dur); g.gain.setValueAtTime(getVol(vol),audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur); o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+dur); }
+function playKick(){ playTone(150,.18,'sine',0.55,40); playTone(60,.15,'sine',0.4,30); if(bassBoost){ playTone(38,.35,'sine',0.7,32); playTone(45,.3,'sine',0.6,35); if(navigator.vibrate) navigator.vibrate(25); } }
+function playSnare(){ playTone(180,.12,'sawtooth',0.28,90); playNoise(0.08, getVol(0.18)); }
+function playHiHat(){ playTone(6000,.05,'square',0.12); }
+function playBass(){ playTone(55,.3,'sine',0.5,45); playTone(110,.25,'triangle',0.35,55); if(bassBoost){ playTone(32,.5,'sine',0.8,28); playTone(40,.4,'sine',0.7,30); } }
+function playFart(){ if(!soundOn || !audioCtx || isPaused) return; const dur=0.4+Math.random()*0.3; const osc=audioCtx.createOscillator(), gain=audioCtx.createGain(), lfo=audioCtx.createOscillator(), lfoGain=audioCtx.createGain(); osc.type='sawtooth'; osc.frequency.setValueAtTime(bassBoost?50+Math.random()*30:70+Math.random()*50, audioCtx.currentTime); lfo.frequency.setValueAtTime(25, audioCtx.currentTime); lfoGain.gain.setValueAtTime(35, audioCtx.currentTime); lfo.connect(lfoGain); lfoGain.connect(osc.frequency); gain.gain.setValueAtTime(getVol(0.45), audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+dur); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); lfo.start(); osc.stop(audioCtx.currentTime+dur); lfo.stop(audioCtx.currentTime+dur); playNoise(0.18, getVol(0.22)); if(bassBoost) playTone(40,.3,'sine',0.5,30); if(loudness==='insane' && Math.random()>0.5) setTimeout(()=>{ if(!isPaused) playFartSingle(); }, 80); }
+function playFartSingle(){ if(!audioCtx || isPaused) return; const o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.type='sawtooth'; o.frequency.setValueAtTime(bassBoost?55:90, audioCtx.currentTime); o.frequency.exponentialRampToValueAtTime(bassBoost?30:45, audioCtx.currentTime+0.25); g.gain.setValueAtTime(getVol(0.3), audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+0.25); o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+0.25); }
+function playBurp(){ if(!soundOn || !audioCtx || isPaused) return; const osc=audioCtx.createOscillator(), g=audioCtx.createGain(); osc.type='square'; osc.frequency.setValueAtTime(bassBoost?75:110, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(bassBoost?40:60, audioCtx.currentTime+0.35); g.gain.setValueAtTime(getVol(0.35), audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+0.35); osc.connect(g); g.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime+0.35); if(loudness==='insane') setTimeout(()=>{ if(!isPaused) playBurpSingle(); }, 100); if(bassBoost) playTone(35,.3,'sine',0.5,28); }
+function playBurpSingle(){ if(!audioCtx || isPaused) return; const o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.type='square'; o.frequency.setValueAtTime(90, audioCtx.currentTime); o.frequency.exponentialRampToValueAtTime(50, audioCtx.currentTime+0.2); g.gain.setValueAtTime(getVol(0.25), audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+0.2); o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+0.2); }
+function playNoise(dur=0.2, vol=0.2){ if(!soundOn || !audioCtx || isPaused) return; const len=audioCtx.sampleRate*dur; const buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate); const d=buf.getChannelData(0); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len); const src=audioCtx.createBufferSource(); src.buffer=buf; const g=audioCtx.createGain(); g.gain.setValueAtTime(Math.min(0.6, vol), audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+dur); src.connect(g); g.connect(audioCtx.destination); src.start(); }
+function playAirhorn(){ playTone(400,0.5,'sawtooth',0.28,420); playTone(500,0.5,'sawtooth',0.28,520); playTone(233,0.5,'sawtooth',0.15,233); if(loudness==='insane'){ setTimeout(()=>{ playTone(350,0.4,'sawtooth',0.22,380); playTone(450,0.4,'sawtooth',0.22,480); }, 120); } if(bassBoost) playTone(50,.4,'sine',0.5,35); }
+function playSiren(){ playTone(600,0.6,'sawtooth',0.22,1200); setTimeout(()=>playTone(1200,0.4,'sawtooth',0.18,600), 200); }
+function playCrowd67(){ speakHuman('six seven!', false); playNoise(0.12, getVol(0.15)); setTimeout(()=>playNoise(0.08, getVol(0.12)),80); if(loudness==='insane') setTimeout(()=>speakHuman('six seven!', false), 250); }
+function playBoing(c){ const b=280+c*20; playTone(b,.15,'triangle',0.28,b*1.8); playTone(b*0.5,.12,'sine',0.2,b); }
+function playPop(){ playTone(700,.07,'sine',0.28,1100); playTone(1100,.06,'triangle',0.18,1400); }
+function play67(){ playTone(523,.12,'triangle',0.22); setTimeout(()=>playTone(659,.12,'triangle',0.22),90); setTimeout(()=>playTone(784,.2,'triangle',0.28),180); setTimeout(()=>playTone(1046,.25,'triangle',0.22),280); if(bassBoost) playSubBass(); }
+function playExplosion(){ playNoise(0.5, getVol(0.5)); playTone(80,.5,'sine',0.6,30); playTone(200,.3,'sawtooth',0.3,50); if(bassBoost){ playTone(30,.7,'sine',0.9,25); playTone(35,.6,'sine',0.8,28); if(navigator.vibrate) navigator.vibrate([80,40,80]); } }
+function startNoiseLoop(){ if(noiseLoop || !soundOn) return; noiseLoop=setInterval(()=>{ if(isPaused || !soundOn || combo<20 || !audioCtx) { if(combo<20) stopNoiseLoop(); return; } playFart(); playBurp(); if(Math.random()>0.5) playAirhorn(); if(Math.random()>0.6) playSiren(); playNoise(0.15, getVol(0.2)); playCrowd67(); }, loudness==='insane'?280 : 450); }
+function stopNoiseLoop(){ if(noiseLoop){ clearInterval(noiseLoop); noiseLoop=null; } }
+function noiseSoup(){ if(!soundOn || !audioCtx || isPaused) return; playFart(); setTimeout(()=>playFart(), 60); setTimeout(()=>playFart(), 120); setTimeout(()=>playBurp(), 40); setTimeout(()=>playBurp(), 140); setTimeout(()=>playAirhorn(), 20); setTimeout(()=>playSiren(), 100); setTimeout(()=>playCrowd67(), 10); setTimeout(()=>playNoise(0.3, getVol(0.3)), 0); setTimeout(()=>playTone(200+Math.random()*800,0.2,'sawtooth',0.22,60), 80); setTimeout(()=>playExplosion(), 180); setTimeout(()=>{ if(navigator.vibrate) navigator.vibrate([60,40,60,40,80]); }, 0); screamHuman(); startNoiseLoop(); }
+function updateBossProgress(){ const pct=Math.min(100,(combo/20)*100); document.getElementById('bossProgressFill').style.width=pct+'%'; if(battleMode) document.getElementById('bossProgressText').textContent=`⚔️ BATTLE! P1 ${p1Score} - P2 ${p2Score} - ${battleTime}s left!`; else if(bossActive) document.getElementById('bossProgressText').textContent=`👹 BOSS FLOATING! HP: ${bossHp}/${bossMaxHp} - TAP HIM!`; else document.getElementById('bossProgressText').textContent=combo>=20?`👹 BOSS READY!`:`🔥 Progress to BOSS: ${combo} / 20 - Next: ${combo<5?5:combo<10?10:combo<20?20:combo<50?50:100}`; document.getElementById('combo').classList.toggle('max',combo>=20); document.getElementById('playerHpText').textContent=`💚 HP ${playerHp}`; document.getElementById('bossHpText').textContent=bossActive?` | 👹 ${bossHp}/${bossMaxHp}`:''; }
+function updateChaos(){ const body=document.body; body.classList.remove('chaos','megaChaos','ultraChaos','lagMode'); if(theme==='dark') body.classList.add('dark'); if(theme==='pink') body.classList.add('pink'); if(bassBoost) body.classList.add('bassBoost'); if(isPaused) body.classList.add('paused'); if(invertedActive) body.classList.add('invertedActive'); if(combo>=100){ body.classList.add('lagMode'); showBanner('💀 x100 LAG MODE', 'chaos'); startRain(80); triggerLag(); } else if(combo>=50){ body.classList.add('ultraChaos'); showBanner('🔥 x50 DUPLICATED!', 'chaos'); startRain(30); } else if(combo>=20){ body.classList.add('ultraChaos'); showBanner('📢 x20 NOISE MACHINE GUN', 'noise'); startRain(20); startNoiseLoop(); } else if(combo>=10){ body.classList.add('megaChaos'); showBanner('😱 x10 HUMAN SCREAM CHOIR x5', 'scream'); startRain(12); } else if(combo>=5){ body.classList.add('chaos'); showBanner('🌪️ CHAOS - FLOATING FASTER', 'chaos'); inverted=Math.random()>0.5; if(Math.random()>0.5) startRain(8); } else { inverted=false; stopNoiseLoop(); } }
+function startRain(count=10){ if(isPaused) return; for(let i=0;i<count;i++){ const r=document.createElement('div'); r.className='rain67'; r.textContent=['67','6-7','🐶','🐱','💀','😱','👹'][Math.floor(Math.random()*7)]; r.style.left=Math.random()*100+'vw'; r.style.fontSize=(16+Math.random()*20)+'px'; r.style.animationDuration=(Math.random()*1+0.6)+'s'; document.body.appendChild(r); setTimeout(()=>r.remove(),2500); } }
+function triggerLag(){ if(lagTriggered) return; lagTriggered=true; for(let i=0;i<400;i++){ const d=document.createElement('div'); d.className='rain67'; d.textContent='67'; d.style.left=Math.random()*100+'vw'; d.style.top=Math.random()*100+'vh'; d.style.opacity='0.7'; document.body.appendChild(d); setTimeout(()=>d.remove(), 4000+Math.random()*2000); } const iv=setInterval(()=>{ if(combo<80){ clearInterval(iv); lagTriggered=false; return; } if(!isPaused) startRain(25); }, 900); }
+function tapFloatingAnimal(id, e){
+  if(isPaused) return;
+  initAudio(); const animal=activeAnimals.get(id); if(!animal) return;
+  if(animal.special==='invert'){ animal.el.classList.add('dying'); activeAnimals.delete(id); setTimeout(()=>animal.el.remove(),350); setTimeout(()=>spawnAnimal(),300); triggerInvert(); playScratch(); return; }
+  if(animal.special==='golden'){
+    animal.el.classList.add('dying'); activeAnimals.delete(id); setTimeout(()=>animal.el.remove(),350);
+    total+=6700; goldenCount++; document.getElementById('totalScore').textContent=total; document.getElementById('goldenCountText').textContent=` | ✨ ${goldenCount}`;
+    showBanner('✨ GOLDEN CAUGHT! +6700! JACKPOT!', 'golden');
+    speakHuman('Golden! Jackpot! Sixty seven thousand!', true);
+    playVineBoom(); playAirhorn(); playExplosion();
+    if(navigator.vibrate) navigator.vibrate([100,50,100,50,150]);
+    saveProgress();
+    if(battleMode && battleActive){
+      const side = animal.side || getSideFromX(e.clientX);
+      if(side==='p1') p1Score+=6700; else p2Score+=6700;
+      updateBattleUI();
+    }
+    setTimeout(()=>spawnAnimal(),300);
+    return;
+  }
+  if(animal.isBoss){ hitBoss(id, e); return; }
+  if(battleMode && battleActive){
+    const side = animal.side || getSideFromX(e.clientX);
+    let actualSide = invertedActive ? (side==='p1'?'p2':'p1') : side;
+    const pts=67;
+    if(actualSide==='p1') p1Score+=pts; else p2Score+=pts;
+    updateBattleUI();
+    animal.el.classList.add('dying'); activeAnimals.delete(id); setTimeout(()=>animal.el.remove(),350);
+    setTimeout(()=>spawnAnimal(null,false,actualSide), 200+Math.random()*300);
+    const f=document.createElement('div'); f.className='floating'; f.textContent='+'+pts+(actualSide==='p1'?' 🔵':' 🔴'); f.style.left=e.clientX+'px'; f.style.top=e.clientY+'px'; document.body.appendChild(f); setTimeout(()=>f.remove(),800);
+    playPop(); playBoing(3); if(Math.random()>0.5) playFart();
+    if(navigator.vibrate) navigator.vibrate(30);
+    return;
+  }
+  const now=Date.now();
+  if(now-lastTap<800){ combo=Math.min(combo+1,120); } else { combo=1; bossSpawnedThisCombo=false; duplicated=false; lagTriggered=false; stopNoiseLoop(); }
+  lastTap=now; totalTaps++;
+  let points=67*combo; total+=points;
+  document.getElementById('totalScore').textContent=total;
+  document.getElementById('combo').textContent='x'+combo+(combo>=100?' 💀':combo>=50?' 🔥🔥':combo>=20?' 📢':combo>=10?' 😱':combo>=5?' 🔥':'');
+  updateBossProgress(); updateChaos();
+  animal.el.classList.add('dying'); activeAnimals.delete(id); setTimeout(()=>animal.el.remove(), 350);
+  setTimeout(()=>{ if(!bossActive || Math.random()>0.3) spawnAnimal(); }, 250+Math.random()*300);
+  if(combo===50 && !duplicated){ duplicated=true; for(let i=0;i<10;i++) setTimeout(()=>spawnAnimal(), i*80); showBanner('🧬 x50! 10 MORE ANIMALS FLOAT IN!', 'chaos'); speakHuman('they duplicated!', true); noiseSoup(); }
+  if(combo===20 && !bossSpawnedThisCombo){ bossSpawnedThisCombo=true; spawnBossFloating(); return; }
+  if(combo>=20){ noiseSoup(); playKick(); playExplosion(); } else if(combo>=10){ screamHuman(); playAirhorn(); playFart(); playBurp(); playKick(); } else if(combo===7){ speakHuman('six seven!'); play67(); playFart(); } else if(combo===5){ speakHuman('chaos mode! six seven!'); play67(); playAirhorn(); } else if(combo>=3){ playPop(); playBoing(combo); if(Math.random()>0.5) playFart(); } else { playPop(); playBoing(combo); playNoise(0.08, getVol(0.1)); }
+  const f=document.createElement('div'); f.className='floating'; f.textContent='+'+points+(combo>1?` (x${combo})`:''); f.style.left=(e?.clientX||window.innerWidth/2)+'px'; f.style.top=(e?.clientY||300)+'px'; document.body.appendChild(f); setTimeout(()=>f.remove(),800);
+  if(navigator.vibrate) navigator.vibrate(combo>=50?[60,30,60]:combo>=20?[40,20,40]:30);
+  if(totalTaps%20===0) saveProgress();
+}
+function tapRandomAnimal(){ const ids=[...activeAnimals.keys()]; if(!ids.length) return; const id=ids[Math.floor(Math.random()*ids.length)]; const a=activeAnimals.get(id); const r=a.el.getBoundingClientRect(); tapFloatingAnimal(id, {clientX:r.left+20, clientY:r.top+20}); }
+function spawnBossFloating(){
+  bossActive=true; bossMaxHp = difficulty==='easy'?50 : difficulty==='insane'?100 : 67; bossHp=bossMaxHp; playerHp=100; enraged=false; lastBossHit=Date.now();
+  const id=spawnAnimal('👹', true); bossId=id; updateBossProgress();
+  showBanner(`👹 KING 67 IS FLOATING IN! TAP HIM ${bossMaxHp} TIMES!`, 'boss');
+  speakHuman('boss battle! King sixty seven is here!', true); playAirhorn(); playExplosion(); playSiren();
+  startBossAttacks(); setTimeout(checkBossHeal,1000);
+}
+function checkBossHeal(){ if(!bossActive || isPaused) { if(bossActive) setTimeout(checkBossHeal,1000); return; } if(Date.now()-lastBossHit>2000 && bossHp<bossMaxHp){ bossHp=Math.min(bossMaxHp,bossHp+5); updateBossProgress(); showBanner('👹 Boss healed +5! Keep tapping him!', 'boss'); } if(bossActive) setTimeout(checkBossHeal,1000); }
+function startBossAttacks(){ clearInterval(bossAttackTimer); function doAttack(){ if(!bossActive) return; if(isPaused){ bossAttackTimer=setTimeout(doAttack, 500); return; } bossAttack(); bossAttackTimer=setTimeout(doAttack, enraged?1500:(difficulty==='insane'?1000:3000)); } bossAttackTimer=setTimeout(doAttack, 3000); }
+function bossAttack(){ if(!bossActive || isPaused) return; const steal=enraged?134:67; const dmg=enraged?20:15; total=Math.max(0,total-steal); playerHp=Math.max(0,playerHp-dmg); document.getElementById('totalScore').textContent=total; updateBossProgress(); showBanner(enraged?`😡 BOSS ENRAGED HIT! -${dmg} HP, stole ${steal}!`:`💥 BOSS HIT YOU! -${dmg} HP, stole ${steal}! TAP HIM BACK!`, 'boss'); playBurp(); playFart(); playHurt(); playExplosion(); if(navigator.vibrate) navigator.vibrate([80,40,80]); if(playerHp<=0) gameOverSmooth(); }
+function hitBoss(id, e){ if(isPaused) return; initAudio(); if(!bossActive) return; if(inverted && Math.random()>0.4){ showBanner('🔄 CHAOS! Your tap MISSED the boss!', 'chaos'); return; } lastBossHit=Date.now(); bossHp--; total+=67; document.getElementById('totalScore').textContent=total; updateBossProgress(); const boss=activeAnimals.get(id); if(boss){ boss.el.style.transform='scale(1.3) rotate(15deg)'; setTimeout(()=>boss.el.style.transform='', 200); const pos=randomPosFor(null); boss.el.style.left=pos.x+'px'; boss.el.style.top=pos.y+'px'; } playBossHit(); playFart(); playExplosion(); const f=document.createElement('div'); f.className='floating'; f.textContent='-1 💥 +67'; f.style.left=e.clientX+'px'; f.style.top=e.clientY+'px'; document.body.appendChild(f); setTimeout(()=>f.remove(),700); if(bossHp<=20 && !enraged){ enraged=true; if(boss) boss.el.classList.add('enraged'); showBanner('😡 BOSS ENRAGED! He attacks 2x faster!', 'boss'); speakHuman('he is enraged!', true); playAirhorn(); playSiren(); } if(navigator.vibrate) navigator.vibrate(20); if(bossHp<=0) defeatBossSmooth(); }
+function playBossHit(){ playTone(200,.15,'sawtooth',0.4,60); playNoise(0.15, getVol(0.25)); }
+function playHurt(){ playTone(120,.3,'sawtooth',0.45,50); playNoise(0.2, getVol(0.2)); }
+function defeatBossSmooth(){ bossActive=false; bossesDefeated++; clearInterval(bossAttackTimer); stopNoiseLoop(); document.getElementById('bossCount').textContent=`👹 ${bossesDefeated} | 💀 ${deaths}`; total+=6700; document.getElementById('totalScore').textContent=total; const boss=activeAnimals.get(bossId); if(boss){ boss.el.classList.add('dying'); const bid=bossId; setTimeout(()=>{ boss.el.remove(); activeAnimals.delete(bid); spawnAnimal('🐶'); }, 350); } bossId=null; updateBossProgress(); showBanner('🎉 BOSS DEFEATED! +6700! He turned into a floating dog!', 'win'); speakHuman('boss defeated! You are the sixty seven king!'); playAirhorn(); playCrowd67(); playExplosion(); saveProgress(); setTimeout(()=>{ combo=1; document.getElementById('combo').textContent='x1'; updateBossProgress(); updateChaos(); }, 800); }
+function gameOverSmooth(){ bossActive=false; clearInterval(bossAttackTimer); stopNoiseLoop(); deaths++; document.getElementById('bossCount').textContent=`👹 ${bossesDefeated} | 💀 ${deaths}`; const lost=total; total=0; playerHp=100; document.getElementById('totalScore').textContent='0'; if(bossId && activeAnimals.get(bossId)){ const b=activeAnimals.get(bossId); b.el.textContent='😭'; b.el.classList.remove('boss'); setTimeout(()=>{ b.el.classList.add('dying'); setTimeout(()=>{ b.el.remove(); activeAnimals.delete(bossId); bossId=null; spawnAnimal(); }, 350); }, 1200); } updateBossProgress(); showBanner(`💀 GAME OVER - King 67 got you. Lost ${lost} pts. Tap RETRY!`, 'dead'); speakHuman('game over! King sixty seven wins! Keep tapping!', true); playHurt(); playFart(); saveProgress(); if(navigator.vibrate) navigator.vibrate([200,100,200]); setTimeout(()=>{ combo=1; document.getElementById('combo').textContent='x1'; updateBossProgress(); updateChaos(); showBanner('🔄 You are back! Tap RETRY if you want a fresh start!', 'win'); }, 2600); }
+function goMemes(){ initAudio(); if('speechSynthesis' in window){ speechSynthesis.onvoiceschanged=()=>{ humanVoice=pickHumanVoice(); }; humanVoice=pickHumanVoice(); } document.getElementById('home').style.display='none'; document.getElementById('memes').style.display='flex'; play67(); setTimeout(()=>speakHuman('welcome to the six seven zone'),400); spawnInitial(); startWander(); startPopcornLoop(); startBeatLoop(); startAmbient(); startInvertSpawner(); startGoldenSpawner(); }
+// PREVENT DOUBLE-TAP ZOOM ON PHONE, ALLOW MULTI-TOUCH
+document.addEventListener('touchstart', (e)=>{ if(e.touches.length>1) e.preventDefault(); }, {passive:false});
+let lastTouchEnd=0;
+document.addEventListener('touchend', (e)=>{ const now=Date.now(); if(now-lastTouchEnd<=300) e.preventDefault(); lastTouchEnd=now; }, false);
+// RESIZE - RESPAWN ANIMALS IN BOUNDS
+let resizeTimer=null;
+window.addEventListener('resize', ()=>{ clearTimeout(resizeTimer); resizeTimer=setTimeout(()=>{ activeAnimals.forEach(a=>{ const pos=randomPosFor(a.side); a.el.style.left=pos.x+'px'; a.el.style.top=pos.y+'px'; }); }, 300); });
+window.addEventListener('orientationchange', ()=>{ setTimeout(()=>{ activeAnimals.forEach(a=>{ const pos=randomPosFor(a.side); a.el.style.left=pos.x+'px'; a.el.style.top=pos.y+'px'; }); }, 400); });
+document.addEventListener('keydown', (e)=>{
+  const isTyping = e.target.tagName==='INPUT' || e.target.tagName==='SELECT' || e.target.tagName==='TEXTAREA';
+  if(isTyping) return;
+  if(document.getElementById('home').style.display!=='none'){
+    if(e.key==='Enter' || e.code==='Space'){ e.preventDefault(); goMemes(); }
+    return;
+  }
+  if(document.getElementById('memes').style.display==='none') return;
+  if(e.code==='Space' || e.key==='Enter'){ e.preventDefault(); if(!isPaused) tapRandomAnimal(); return; }
+  if(/^[1-9]$/.test(e.key) && !e.shiftKey){ memeSound(parseInt(e.key)); return; }
+  if(e.shiftKey && e.key==='!'){ setLoudness('normal'); return; }
+  if(e.shiftKey && e.key==='@'){ setLoudness('loud'); return; }
+  if(e.shiftKey && e.key==='#'){ setLoudness('insane'); return; }
+  const k=e.key.toLowerCase();
+  if(k==='p'){ togglePause(); return; }
+  if(k==='r'){ retryGame(); return; }
+  if(k==='m'){ goHome(); return; }
+  if(k==='t'){ cycleTheme(); return; }
+  if(k==='s'){ toggleSound(); return; }
+  if(k==='v'){ toggleVoice(); return; }
+  if(k==='b'){ toggleBass(); return; }
+  if(k==='q'){ startBattle(); return; }
+  if(k==='+' || k==='='){ adjustVolume(0.1); return; }
+  if(k==='-' || k==='_'){ adjustVolume(-0.1); return; }
+});
+loadProgress(); updateBassButton(); updateLabels();
+</script>
+</body>
+</html>
